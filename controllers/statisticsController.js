@@ -1,53 +1,64 @@
 const Product = require("../models/Product");
+const Order = require("../models/Order");
 
-// Thống kê tổng quan (Tổng SP, Tổng Giá Trị, Max Price, Min Price, Avg Price)
+// Thống kê tổng quan (Tổng SP, Tổng Giá Trị Kho, Tổng doanh thu, Max Price, Min Price, Avg Price)
 exports.getGeneralStats = async (req, res) => {
   try {
-    const stats = await Product.aggregate([
+    // 1. Thống kê sản phẩm trong kho (Tổng SP, Giá trị kho hàng)
+    const productStats = await Product.aggregate([
       {
         $group: {
           _id: null,
           totalProducts: { $sum: 1 },
-          totalValue: { $sum: "$price" },
-          maxPrice: { $max: "$price" },
-          minPrice: { $min: "$price" },
-          avgPrice: { $avg: "$price" }
+          totalValue: { $sum: "$price" }
         }
       }
     ]);
 
-    if (stats.length === 0) {
-      return res.json({
-        totalProducts: 0,
-        totalValue: 0,
-        maxPrice: 0,
-        minPrice: 0,
-        avgPrice: 0
-      });
-    }
+    // 2. Thống kê doanh thu thực tế và các chỉ số giá từ các đơn hàng "Đã thành công"
+    const orderStats = await Order.aggregate([
+      {
+        $match: { status: "Đã thành công" }
+      },
+      {
+        $group: {
+          _id: null,
+          totalRevenue: { $sum: "$totalAmount" },
+          maxPrice: { $max: "$totalAmount" },
+          minPrice: { $min: "$totalAmount" },
+          avgPrice: { $avg: "$totalAmount" }
+        }
+      }
+    ]);
 
-    // Trả về số liệu tổng hợp
+    const hasProducts = productStats.length > 0;
+    const hasOrders = orderStats.length > 0;
+
     return res.json({
-      totalProducts: stats[0].totalProducts,
-      totalValue: stats[0].totalValue,
-      maxPrice: stats[0].maxPrice,
-      minPrice: stats[0].minPrice,
-      avgPrice: Math.round(stats[0].avgPrice * 100) / 100 // Làm tròn 2 chữ số thập phân
+      totalProducts: hasProducts ? productStats[0].totalProducts : 0,
+      totalValue: hasProducts ? productStats[0].totalValue : 0, // Giá trị kho hàng
+      totalRevenue: hasOrders ? orderStats[0].totalRevenue : 0,  // Doanh thu thực tế
+      maxPrice: hasOrders ? orderStats[0].maxPrice : 0,
+      minPrice: hasOrders ? orderStats[0].minPrice : 0,
+      avgPrice: hasOrders ? Math.round(orderStats[0].avgPrice * 100) / 100 : 0
     });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
 };
 
-// Thống kê số lượng & giá trị hàng theo Ngày
+// Thống kê số lượng đơn hàng & doanh thu theo Ngày (Chỉ đơn hàng đã thành công)
 exports.getStatsByDay = async (req, res) => {
   try {
-    const stats = await Product.aggregate([
+    const stats = await Order.aggregate([
+      {
+        $match: { status: "Đã thành công" }
+      },
       {
         $group: {
           _id: { $dayOfMonth: "$createdAt" },
-          totalProducts: { $sum: 1 },
-          totalValue: { $sum: "$price" }
+          totalProducts: { $sum: 1 }, // Số lượng đơn hàng
+          totalValue: { $sum: "$totalAmount" } // Doanh thu
         }
       },
       {
@@ -67,15 +78,18 @@ exports.getStatsByDay = async (req, res) => {
   }
 };
 
-// Thống kê số lượng & giá trị hàng theo Tháng
+// Thống kê số lượng đơn hàng & doanh thu theo Tháng (Chỉ đơn hàng đã thành công)
 exports.getStatsByMonth = async (req, res) => {
   try {
-    const stats = await Product.aggregate([
+    const stats = await Order.aggregate([
+      {
+        $match: { status: "Đã thành công" }
+      },
       {
         $group: {
           _id: { $month: "$createdAt" },
-          totalProducts: { $sum: 1 },
-          totalValue: { $sum: "$price" }
+          totalProducts: { $sum: 1 }, // Số lượng đơn hàng
+          totalValue: { $sum: "$totalAmount" } // Doanh thu
         }
       },
       {
@@ -95,15 +109,18 @@ exports.getStatsByMonth = async (req, res) => {
   }
 };
 
-// Thống kê số lượng & giá trị hàng theo Năm
+// Thống kê số lượng đơn hàng & doanh thu theo Năm (Chỉ đơn hàng đã thành công)
 exports.getStatsByYear = async (req, res) => {
   try {
-    const stats = await Product.aggregate([
+    const stats = await Order.aggregate([
+      {
+        $match: { status: "Đã thành công" }
+      },
       {
         $group: {
           _id: { $year: "$createdAt" },
-          totalProducts: { $sum: 1 },
-          totalValue: { $sum: "$price" }
+          totalProducts: { $sum: 1 }, // Số lượng đơn hàng
+          totalValue: { $sum: "$totalAmount" } // Doanh thu
         }
       },
       {

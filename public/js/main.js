@@ -196,8 +196,36 @@ function updateCartCount() {
 }
 
 function openCart() {
+  // Reset modal UI về phần xem giỏ hàng khi mở
+  const mainWrap = document.getElementById("cart-main-wrapper");
+  const checkWrap = document.getElementById("cart-checkout-wrapper");
+  if (mainWrap && checkWrap) {
+    mainWrap.style.display = "block";
+    checkWrap.style.display = "none";
+    const btnBack = document.getElementById("btn-cart-back");
+    if (btnBack) {
+      btnBack.textContent = "Tiếp tục mua sắm";
+      btnBack.setAttribute("onclick", "closeModal('cart-modal')");
+    }
+    const btnNext = document.getElementById("btn-cart-next");
+    if (btnNext) {
+      btnNext.innerHTML = '<i class="fa-solid fa-circle-check"></i> Thanh toán';
+    }
+  }
   renderCartModal();
   openModal("cart-modal");
+}
+
+function backToCart() {
+  document.getElementById("cart-main-wrapper").style.display = "block";
+  document.getElementById("cart-checkout-wrapper").style.display = "none";
+  
+  const btnBack = document.getElementById("btn-cart-back");
+  btnBack.textContent = "Tiếp tục mua sắm";
+  btnBack.setAttribute("onclick", "closeModal('cart-modal')");
+  
+  const btnNext = document.getElementById("btn-cart-next");
+  btnNext.innerHTML = '<i class="fa-solid fa-circle-check"></i> Thanh toán';
 }
 
 function renderCartModal() {
@@ -262,13 +290,81 @@ function removeItem(productId) {
   renderCartModal();
 }
 
-function checkout() {
+async function checkout() {
   if (cart.length === 0) return;
-  alert("Cảm ơn bé đã mua sắm đồ chơi tại KidToyStore! Đơn hàng giả lập đã thanh toán thành công 🎉");
-  cart = [];
-  localStorage.removeItem("cart");
-  updateCartCount();
-  closeModal("cart-modal");
+
+  const user = localStorage.getItem("user");
+  if (!user) {
+    showToast("Vui lòng đăng nhập để thanh toán đơn hàng!", "error");
+    closeModal("cart-modal");
+    setTimeout(() => {
+      window.location.href = "/login";
+    }, 1500);
+    return;
+  }
+
+  const checkoutWrapper = document.getElementById("cart-checkout-wrapper");
+  if (checkoutWrapper && checkoutWrapper.style.display === "none") {
+    // Chuyển sang bước nhập thông tin nhận hàng
+    document.getElementById("cart-main-wrapper").style.display = "none";
+    checkoutWrapper.style.display = "block";
+    
+    const btnBack = document.getElementById("btn-cart-back");
+    btnBack.textContent = "Quay lại giỏ hàng";
+    btnBack.setAttribute("onclick", "backToCart()");
+    
+    const btnNext = document.getElementById("btn-cart-next");
+    btnNext.innerHTML = '<i class="fa-solid fa-truck-fast"></i> Xác nhận đặt hàng';
+    return;
+  }
+
+  // Bước xác nhận đặt hàng và gửi lên server
+  const fullName = document.getElementById("checkout-name").value.trim();
+  const phone = document.getElementById("checkout-phone").value.trim();
+  const address = document.getElementById("checkout-address").value.trim();
+
+  if (!fullName || !phone || !address) {
+    showToast("Vui lòng điền đầy đủ thông tin nhận hàng!", "error");
+    return;
+  }
+
+  const items = cart.map(item => ({
+    product: item.product._id,
+    quantity: item.quantity
+  }));
+
+  const shippingInfo = { fullName, phone, address };
+
+  try {
+    const res = await fetch("/api/orders", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ items, shippingInfo })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      showToast("Đặt hàng thành công! Cảm ơn bé đã mua sắm tại KidToyStore 🎉", "success");
+      cart = [];
+      localStorage.removeItem("cart");
+      updateCartCount();
+      
+      // Xóa trắng form checkout
+      document.getElementById("checkout-name").value = "";
+      document.getElementById("checkout-phone").value = "";
+      document.getElementById("checkout-address").value = "";
+      
+      closeModal("cart-modal");
+    } else {
+      showToast(data.message || "Đặt hàng thất bại!", "error");
+    }
+  } catch (error) {
+    console.error("Lỗi khi thanh toán:", error);
+    showToast("Lỗi hệ thống khi thanh toán!", "error");
+  }
 }
 
 /* COMMON UTILS */
@@ -318,12 +414,17 @@ function filterCategoryCard(category, cardElement) {
 
 // Carousel Banner Slider
 let currentSlideIndex = 0;
-let slideInterval;
+let slideInterval = null;
 
 function initCarousel() {
+  console.log("Carousel: Initializing...");
   const slides = document.querySelectorAll(".carousel-slide");
   const dots = document.querySelectorAll(".carousel-dots .dot");
-  if (slides.length === 0) return;
+  if (slides.length === 0) {
+    console.log("Carousel: No slides found!");
+    return;
+  }
+  console.log("Carousel: Found " + slides.length + " slides.");
 
   function showSlide(index) {
     if (index >= slides.length) {
@@ -364,10 +465,13 @@ function initCarousel() {
   };
 
   function startAutoSlide() {
+    clearInterval(slideInterval);
     slideInterval = setInterval(() => {
       showSlide(currentSlideIndex + 1);
-    }, 5000);
+    }, 4000); // Auto-slide every 4 seconds
   }
 
   startAutoSlide();
 }
+
+

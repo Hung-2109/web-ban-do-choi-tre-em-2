@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const User = require("./models/User");
 const Product = require("./models/Product");
+const Order = require("./models/Order");
 
 const MONGODB_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/KidToyStore";
 
@@ -205,6 +206,121 @@ async function seed() {
 
     await Product.insertMany(sampleProducts);
     console.log("✅ Đã nạp thành công 20 sản phẩm đồ chơi mẫu!");
+
+    // 4. Nạp đơn hàng mẫu
+    console.log("📦 Đang nạp danh sách đơn hàng mẫu...");
+    await Order.deleteMany({});
+    
+    // Tìm tài khoản user vừa tạo để gán cho đơn hàng
+    const seededUser = await User.findOne({ username: "user" });
+    const seededProducts = await Product.find({});
+    
+    const sampleOrders = [
+      {
+        user: seededUser._id,
+        items: [
+          {
+            product: seededProducts[0]._id, // Gấu Bông Teddy
+            name: seededProducts[0].name,
+            price: seededProducts[0].price,
+            quantity: 1
+          }
+        ],
+        shippingInfo: {
+          fullName: "Nguyễn Hoàng Nam",
+          phone: "0912345678",
+          address: "456 Đường Nguyễn Trãi, Quận 5, TP. HCM"
+        },
+        totalAmount: seededProducts[0].price,
+        status: "Đã thành công",
+        createdAt: new Date("2026-03-15T10:00:00Z")
+      },
+      {
+        user: seededUser._id,
+        items: [
+          {
+            product: seededProducts[1]._id, // Thỏ Bông Tai Dài
+            name: seededProducts[1].name,
+            price: seededProducts[1].price,
+            quantity: 1
+          }
+        ],
+        shippingInfo: {
+          fullName: "Trần Thị Mai",
+          phone: "0987654321",
+          address: "789 Đường Lê Lợi, Quận 1, TP. Đà Nẵng"
+        },
+        totalAmount: seededProducts[1].price,
+        status: "Đã thành công",
+        createdAt: new Date("2026-04-18T14:30:00Z")
+      },
+      {
+        user: seededUser._id,
+        items: [
+          {
+            product: seededProducts[2]._id, // Siêu Xe Đua
+            name: seededProducts[2].name,
+            price: seededProducts[2].price,
+            quantity: 1
+          },
+          {
+            product: seededProducts[3]._id, // Máy Bay Trực Thăng
+            name: seededProducts[3].name,
+            price: seededProducts[3].price,
+            quantity: 1
+          }
+        ],
+        shippingInfo: {
+          fullName: "Phạm Minh Hoàng",
+          phone: "0905123456",
+          address: "101 Phố Huế, Quận Hai Bà Trưng, Hà Nội"
+        },
+        totalAmount: seededProducts[2].price + seededProducts[3].price,
+        status: "Đã thành công",
+        createdAt: new Date("2026-05-20T09:15:00Z")
+      },
+      {
+        user: seededUser._id,
+        items: [
+          {
+            product: seededProducts[4]._id, // Bộ Lắp Ráp Lego
+            name: seededProducts[4].name,
+            price: seededProducts[4].price,
+            quantity: 2
+          }
+        ],
+        shippingInfo: {
+          fullName: "Lê Thanh Sơn",
+          phone: "0933445566",
+          address: "12 Đường 3/2, Quận 10, TP. HCM"
+        },
+        totalAmount: seededProducts[4].price * 2,
+        status: "Đã thành công",
+        createdAt: new Date("2026-06-10T11:00:00Z")
+      },
+      {
+        user: seededUser._id,
+        items: [
+          {
+            product: seededProducts[5]._id, // Bảng Gỗ Chữ Cái
+            name: seededProducts[5].name,
+            price: seededProducts[5].price,
+            quantity: 1
+          }
+        ],
+        shippingInfo: {
+          fullName: "Nguyễn Thị Kim Oanh",
+          phone: "0977889900",
+          address: "55 Đường Hùng Vương, TP. Nha Trang, Khánh Hòa"
+        },
+        totalAmount: seededProducts[5].price,
+        status: "Chờ xử lý",
+        createdAt: new Date("2026-06-14T08:00:00Z")
+      }
+    ];
+
+    await Order.insertMany(sampleOrders);
+    console.log("✅ Đã nạp thành công 5 đơn hàng mẫu!");
     console.log("🎉 Hoàn thành nạp dữ liệu mẫu thành công!");
   } catch (error) {
     console.error("❌ Lỗi trong quá trình nạp dữ liệu:", error);

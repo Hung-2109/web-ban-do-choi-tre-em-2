@@ -20,6 +20,7 @@
       <ul class="sidebar-menu">
         <li class="active"><a href="#" id="menu-dashboard-link" onclick="switchSection('dashboard')"><i class="fa-solid fa-chart-pie"></i> Bảng điều khiển</a></li>
         <li><a href="#" id="menu-products-link" onclick="switchSection('products')"><i class="fa-solid fa-boxes-stacked"></i> Danh sách sản phẩm</a></li>
+        <li><a href="#" id="menu-orders-link" onclick="switchSection('orders')"><i class="fa-solid fa-receipt"></i> Quản lý đơn hàng</a></li>
         <li><a href="/"><i class="fa-solid fa-store"></i> Xem Cửa hàng</a></li>
       </ul>
       <div class="sidebar-footer">
@@ -62,6 +63,14 @@
             <div class="card-info">
               <h4>Giá trị kho hàng</h4>
               <p id="stat-total-value">0 VND</p>
+            </div>
+          </div>
+
+          <div class="dashboard-card card-purple">
+            <div class="card-icon"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+            <div class="card-info">
+              <h4>Tổng doanh thu</h4>
+              <p id="stat-total-revenue">0 VND</p>
             </div>
           </div>
 
@@ -134,8 +143,8 @@
                 <thead>
                   <tr>
                     <th>Ngày trong tháng</th>
-                    <th style="text-align: center;">Số sản phẩm</th>
-                    <th style="text-align: right;">Tổng giá trị</th>
+                    <th style="text-align: center;">Số đơn hàng</th>
+                    <th style="text-align: right;">Doanh thu</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-stats-day">
@@ -157,8 +166,8 @@
                 <thead>
                   <tr>
                     <th>Tháng</th>
-                    <th style="text-align: center;">Số sản phẩm</th>
-                    <th style="text-align: right;">Tổng giá trị</th>
+                    <th style="text-align: center;">Số đơn hàng</th>
+                    <th style="text-align: right;">Doanh thu</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-stats-month">
@@ -180,8 +189,8 @@
                 <thead>
                   <tr>
                     <th>Năm</th>
-                    <th style="text-align: center;">Số sản phẩm</th>
-                    <th style="text-align: right;">Tổng giá trị</th>
+                    <th style="text-align: center;">Số đơn hàng</th>
+                    <th style="text-align: right;">Doanh thu</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-stats-year">
@@ -226,6 +235,35 @@
               </thead>
               <tbody id="admin-product-tbody">
                 <!-- Danh sách sản phẩm được render qua Javascript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- SECTION 3: ORDER MANAGEMENT TABLE -->
+      <section id="section-orders" style="display: none;">
+        
+        <div class="data-table-section">
+          <div class="table-header">
+            <div class="table-title"><i class="fa-solid fa-receipt" style="color: var(--primary);"></i> Danh sách đơn hàng đặt mua</div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã đơn hàng</th>
+                  <th>Khách hàng</th>
+                  <th>Chi tiết sản phẩm</th>
+                  <th>Tổng tiền</th>
+                  <th>Ngày đặt hàng</th>
+                  <th style="text-align: center; width: 180px;">Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody id="admin-orders-tbody">
+                <!-- Danh sách đơn hàng được render qua Javascript -->
               </tbody>
             </table>
           </div>

@@ -56,10 +56,10 @@
       <div class="hero-carousel">
         <div class="carousel-slides">
           <div class="carousel-slide active">
-            <img src="/image/banner1.jpg" alt="Gian hàng đồ chơi">
+            <img src="/image/banner1.png" alt="Gian hàng đồ chơi">
           </div>
           <div class="carousel-slide">
-            <img src="/image/banner3.jpg" alt="Khuyến mãi đồ chơi">
+            <img src="/image/banner3.png" alt="Khuyến mãi đồ chơi">
           </div>
         </div>
         <button class="carousel-prev" onclick="moveSlide(-1)"><i class="fa-solid fa-chevron-left"></i></button>
@@ -117,17 +117,36 @@
         <span class="close-btn" onclick="closeModal('cart-modal')">&times;</span>
       </div>
       <div class="modal-body">
-        <div id="cart-items-wrapper">
-          <!-- Các món đồ chơi đã chọn sẽ được đưa vào đây -->
+        <div id="cart-main-wrapper">
+          <div id="cart-items-wrapper">
+            <!-- Các món đồ chơi đã chọn sẽ được đưa vào đây -->
+          </div>
         </div>
+
+        <div id="cart-checkout-wrapper" style="display: none; margin-top: 10px;">
+          <h4 style="font-size: 16px; font-weight: 700; margin-bottom: 15px; border-bottom: 2px solid var(--primary); padding-bottom: 5px;"><i class="fa-solid fa-truck-fast" style="color: var(--primary);"></i> Thông tin nhận hàng của bé</h4>
+          <div class="form-group">
+            <label class="form-label" for="checkout-name" style="font-size: 13px;">Họ tên người nhận *</label>
+            <input type="text" id="checkout-name" class="form-control" placeholder="Ví dụ: Nguyễn Văn A" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="checkout-phone" style="font-size: 13px;">Số điện thoại liên hệ *</label>
+            <input type="text" id="checkout-phone" class="form-control" placeholder="Ví dụ: 0987654321" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="checkout-address" style="font-size: 13px;">Địa chỉ nhận hàng *</label>
+            <textarea id="checkout-address" class="form-control" rows="3" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố..." required></textarea>
+          </div>
+        </div>
+
         <div style="margin-top: 25px; border-top: 2px dashed #e2edf2; padding-top: 20px; display: flex; justify-content: space-between; align-items: center;">
           <h4 style="font-size: 18px; font-weight: 700;">Tổng cộng:</h4>
           <p id="cart-total-price" style="font-size: 24px; font-weight: 800; color: var(--primary);">0 VND</p>
         </div>
       </div>
-      <div class="modal-footer">
-        <button class="btn btn-outline" onclick="closeModal('cart-modal')">Tiếp tục mua sắm</button>
-        <button class="btn btn-primary" onclick="checkout()"><i class="fa-solid fa-circle-check"></i> Thanh toán</button>
+      <div class="modal-footer" id="cart-modal-footer">
+        <button class="btn btn-outline" id="btn-cart-back" onclick="closeModal('cart-modal')">Tiếp tục mua sắm</button>
+        <button class="btn btn-primary" id="btn-cart-next" onclick="checkout()"><i class="fa-solid fa-circle-check"></i> Thanh toán</button>
       </div>
     </div>
   </div>
